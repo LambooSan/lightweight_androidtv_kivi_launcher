@@ -360,6 +360,12 @@ Root, перемаркировка SELinux, установка в `/system/priv-
 
 **Фаза 1 — фундамент + источники (generic).** _Статус: код написан (ветка `feature/kivi-tv-phase1`), на ТВ не проверялся. Сделано: `tv/core`, `tv/generic` (TIF), `TvPanelActivity` (только режим источников), `DiagnosticsActivity` (вход — долгое нажатие на About), плитки «Источник» и «Live TV» под сеткой, `KEYCODE_TV_INPUT`/`KEYCODE_TV` внутри лаунчера. Не сделано: кэш возможностей по fingerprint, смена `applicationId`/апдейтера, плитки Изображение/Звук (ждут Фаз 2–3)._ Пакет `tv/core` + `generic`, детект, `DiagnosticsActivity`, `TifInputController`, панель источников, TV-ряд на главном экране, клавиши внутри лаунчера. Смена `applicationId`/апдейтера. Проверка на 32FR55WU: переключение HDMI 1–3, возврат в Smart TV, отсутствие влияния на IPTV.
 
+> **Итог Фазы 0 (2026-12-08):** Realtek API изображения/звука (`rtk.tvservice`) скрыт SELinux от
+> обычных приложений (см. `docs/firmware/kivi-32FR55WU.md`). Фазы 2–3 в исходном виде невыполнимы без
+> платформенной подписи KIVI. Вместо них — плитка «Меню ТВ»: `com.android.tv/.MainActivity` с extra
+> `keycode=KEYCODE_MENU` открывает штатное меню ТВ (изображение, звук) поверх текущего входа
+> (`KiviTvPlatform`, проверено на ТВ). Громкость/mute через `AudioManager` — по необходимости.
+
 **Фаза 2 — звук.** Generic громкость/mute; затем Realtek EQ/баланс/режимы — только подтверждённые методы.
 
 **Фаза 3 — изображение.** `RtkPictureController` через прокси прошивки, чтение реальных диапазонов, `RateLimitedWriter`, выяснение глобальности/зависимости от источника. Fallback — стоковая Activity.

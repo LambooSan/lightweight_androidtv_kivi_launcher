@@ -40,6 +40,33 @@
 - LiveTV (`/system/priv-app/LiveTv`, uid system) при обработке passthrough сам записывает текущий вход
   в `Settings.Global com.android.tv_current_input_id`, `..._type` и `persist.sys.current_input`.
 
+## Изображение и звук (Realtek API)
+
+- API: классы `com.realtek.tv.Tv`, `PQ` (изображение), `AQ` (звук), `SystemControl` из
+  `/system/framework/rtk-framework.jar`. Библиотека в `BOOTCLASSPATH`, т.е. классы видны любому приложению.
+  Почти все методы — `native` (`librtk_tvsystem_jni.so` → `librtk_tvsystem.so` → Binder-сервис `rtk.tvservice`,
+  интерфейс `com.realtek.ITvService`).
+- `PQ` содержит: `get/setBacklight`, `Brightness`, `Contrast`, `Saturation`, `Sharpness`, `Hue`,
+  `PictureMode`, `ColorTemp`, `Aspect`, `NR`, `Gamma`, `enableGameMode`, `enableDynamicBL` (сигнатуры; поведение не проверялось).
+- **Обычному приложению недоступно.** Проверено `run-as com.tvlauncher service check` (контекст `untrusted_app`):
+  `tvmanager`, `rtk.tvservice`, `rtk.audioservice`, `rtk.vscservice` — `not found`; из `shell` — `found`.
+  SELinux-метки: `tvmanager_service`, `tvservice_service`, `audioservice_service`. Режим Enforcing.
+  Стоковые приложения, которые этим пользуются (`com.android.tv`, `com.android.tv.settings`,
+  `com.kivi.launcher_v2`, `com.wezom.kiviremoteserver`), работают с `sharedUserId=android.uid.system`
+  (платформенная подпись KIVI) — повторить это нельзя.
+- Экспортированные сервисы `com.wezom.kiviremoteserver` (`DelegatePlatformsService`, `RemoteMessengerService`)
+  умеют только переключать вход, обрабатывать кнопки TV/Media и управлять плеером — изображения/звука там нет.
+
+## Стоковые экраны настроек (exported, без permission)
+
+| Action | Activity | Состояние |
+|---|---|---|
+| `com.realtek.tv.settings.Sound.SoundAction` | `com.android.tv.settings/com.realtek.tv.settings.Sound.SoundActivity` | резолвится |
+| `com.realtek.tv.settings.Picture.PictureAction` | `com.android.tv.settings/com.realtek.tv.settings.Picture.PictureActivity` | резолвится, но её пункты шлют `com.realtek.tv.actionmenu.picture.PictureAdjustAction` / `...screen.ScreenAction`, у которых **нет обработчика** на этой прошивке |
+
+- Похоже, реальное меню изображения — `QuickSetupMainFragment` (Hikeen) внутри LiveTV `MainActivity`.
+  `MainActivity.handleIntent` принимает extra `keycode` и вызывает `onKeyUp(keycode)` [какая клавиша открывает меню — не проверено].
+
 ## LiveTV
 
 - `com.android.tv.TvActivity` (LAUNCHER / LEANBACK_LAUNCHER) **отключён** →

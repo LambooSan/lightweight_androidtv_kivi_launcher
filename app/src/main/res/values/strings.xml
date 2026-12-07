@@ -58,6 +58,8 @@
     <string name="tv_source_choose">Choose input</string>
     <string name="tv_live">Live TV</string>
     <string name="tv_live_desc">Open TV app</string>
+    <string name="tv_menu">TV menu</string>
+    <string name="tv_menu_desc">Picture &amp; sound</string>
     <string name="tv_panel_title">Input source</string>
     <string name="tv_panel_hint">Up / Down to choose · OK to switch</string>
     <string name="tv_panel_empty">No TV inputs found</string>

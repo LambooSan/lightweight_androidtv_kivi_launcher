@@ -2,6 +2,7 @@ package com.tvlauncher.tv.core
 
 import android.content.Context
 import com.tvlauncher.tv.generic.GenericTvPlatform
+import com.tvlauncher.tv.kivi.KiviTvPlatform
 
 /**
  * Entry point for TV features. The platform is built lazily on the TV thread;
@@ -16,10 +17,10 @@ object TvPlatforms {
         platform?.let { return it }
         synchronized(this) {
             platform?.let { return it }
-            // Realtek / KIVI platforms are added once their APIs are verified
-            // on hardware (docs/KIVI_DESIGN.md, phase 0).
-            val created = try {
-                GenericTvPlatform.create(context.applicationContext)
+            val appContext = context.applicationContext
+            val created: TvPlatform = try {
+                val generic = GenericTvPlatform.create(appContext)
+                KiviTvPlatform.probe(appContext, generic) ?: generic
             } catch (_: Exception) {
                 GenericTvPlatform.empty()
             }
