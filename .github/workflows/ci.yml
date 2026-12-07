@@ -31,6 +31,20 @@ jobs:
       - name: Install Android SDK components
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
+      # Same debug key on every run, so a new debug APK installs over the previous one.
+      # Secret DEBUG_KEYSTORE_BASE64: base64 of a debug.keystore (store/key password "android",
+      # alias "androiddebugkey"). Without it Gradle creates a random key per run.
+      - name: Install stable debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::warning::DEBUG_KEYSTORE_BASE64 is not set; debug APKs get a new signature on every run"
+            exit 0
+          fi
+          mkdir -p ~/.android
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+
       - name: Run unit tests
         run: ./gradlew test --no-daemon
 
