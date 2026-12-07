@@ -68,12 +68,11 @@ class TifInputController(
     override fun switchTo(context: Context, source: TvSource): Boolean {
         // Tuner inputs have no passthrough channel; the TV app picks their last channel.
         val intent = if (source.isPassthrough) {
-            Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(source.id))
+            passthroughIntent(context, source.id)
         } else {
             liveTvIntent()
         } ?: return false
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (intent.resolveActivity(context.packageManager) == null) return false
         return try {
             context.startActivity(intent)
             prefs().edit().putString(PREF_LAST_SOURCE, source.id).apply()
@@ -83,14 +82,41 @@ class TifInputController(
         }
     }
 
+    /**
+     * Prefers the system TV app: other apps may also accept channel URIs (on the
+     * KIVI reference TV a "Save as" app does), and the chooser that Android shows
+     * then never switches the input.
+     */
+    private fun passthroughIntent(context: Context, inputId: String): Intent? {
+        val uri = TvContract.buildChannelUriForPassthroughInput(inputId)
+        val pm = context.packageManager
+        val liveTv = Intent(Intent.ACTION_VIEW, uri).setPackage(LIVE_TV_PACKAGE)
+        if (liveTv.resolveActivity(pm) != null) return liveTv
+        val any = Intent(Intent.ACTION_VIEW, uri)
+        return if (any.resolveActivity(pm) != null) any else null
+    }
+
     override fun liveTvIntent(): Intent? {
         val pm: PackageManager = context.packageManager
         return try {
             pm.getLeanbackLaunchIntentForPackage(LIVE_TV_PACKAGE)
                 ?: pm.getLaunchIntentForPackage(LIVE_TV_PACKAGE)
+                ?: liveTvMainActivityIntent(pm)
         } catch (_: Exception) {
             null
         }
+    }
+
+    /**
+     * Some firmwares (KIVI 32FR55WU) disable the TV app's launcher entry
+     * (com.android.tv.TvActivity). That entry only forwards to MainActivity with
+     * "from_launcher", so do the same.
+     */
+    private fun liveTvMainActivityIntent(pm: PackageManager): Intent? {
+        val intent = Intent()
+            .setClassName(LIVE_TV_PACKAGE, "$LIVE_TV_PACKAGE.MainActivity")
+            .putExtra("from_launcher", true)
+        return if (intent.resolveActivity(pm) != null) intent else null
     }
 
     override fun observe(listener: (List<TvSource>) -> Unit): Closeable {
