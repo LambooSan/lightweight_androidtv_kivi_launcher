@@ -1,8 +1,14 @@
-# Release signing: add these GitHub repo Secrets so every release uses the same key
-# (otherwise each run would create a new keystore and users would have to uninstall to update).
-# Required secrets:
-#   KEYSTORE_BASE64    - base64-encoded release keystore (create once: keytool -genkey ... then base64 -w 0 release.keystore)
+# Builds signed release APKs for a pushed v* tag (e.g. v1.7.0) and publishes a GitHub Release.
+#
+# Release signing: add these repo Secrets so every release uses the same key
+# (otherwise users would have to uninstall to update).
+#   KEYSTORE_BASE64        - base64-encoded release keystore
+#                            (create once: keytool -genkey ... then base64 -w 0 release.keystore)
 #   SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD - keystore/key credentials
+#
+# Assets:
+#   app-release.apk        - github flavor, with in-app updates (the updater downloads this name)
+#   app-fdroid-release.apk - fdroid flavor, no in-app updates
 name: Build and Release
 
 on:
@@ -10,10 +16,30 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Check signing secrets
+        run: |
+          missing=""
+          [ -n "$KEYSTORE_BASE64" ] || missing="$missing KEYSTORE_BASE64"
+          [ -n "$SIGNING_STORE_PASSWORD" ] || missing="$missing SIGNING_STORE_PASSWORD"
+          [ -n "$SIGNING_KEY_ALIAS" ] || missing="$missing SIGNING_KEY_ALIAS"
+          [ -n "$SIGNING_KEY_PASSWORD" ] || missing="$missing SIGNING_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            exit 1
+          fi
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+
       - name: Checkout
         uses: actions/checkout@v7
 
@@ -22,6 +48,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -35,6 +62,10 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME#v}"
           TAG="${TAG#V}"
+          if ! echo "$TAG" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$'; then
+            echo "::error::Tag must look like v1.2.3, got ${GITHUB_REF_NAME}"
+            exit 1
+          fi
           MAJOR=$(echo "$TAG" | cut -d. -f1)
           MINOR=$(echo "$TAG" | cut -d. -f2)
           PATCH=$(echo "$TAG" | cut -d. -f3)
@@ -42,8 +73,13 @@ jobs:
           VERSION_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
           sed -i "s/versionCode [0-9]*/versionCode ${VERSION_CODE}/" app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${TAG}\"/" app/build.gradle
+          echo "VERSION_NAME=${TAG}" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=${VERSION_CODE}" >> "$GITHUB_ENV"
           echo "Building versionName=${TAG} versionCode=${VERSION_CODE}"
           grep -E 'versionCode|versionName' app/build.gradle
+
+      - name: Run unit tests
+        run: ./gradlew test --no-daemon
 
       - name: Decode signing keystore
         run: |
@@ -51,28 +87,23 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
 
-      - name: Build release APK
-        run: ./gradlew assembleGithubRelease --no-daemon
+      - name: Build release APKs
+        run: ./gradlew assembleGithubRelease assembleFdroidRelease --no-daemon
         env:
           SIGNING_STORE_FILE: ${{ github.workspace }}/release.keystore
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
 
-      - name: Rename APK for release
+      - name: Collect release APKs
         run: |
-          mv app/build/outputs/apk/github/release/app-github-release.apk \
-             app/build/outputs/apk/github/release/app-release.apk
+          mkdir -p dist
+          mv app/build/outputs/apk/github/release/app-github-release.apk dist/app-release.apk
+          mv app/build/outputs/apk/fdroid/release/app-fdroid-release.apk dist/app-fdroid-release.apk
+          rm -f release.keystore
 
-      - name: Verify APK version matches tag
+      - name: Verify APK versions match tag
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          TAG="${TAG#V}"
-          MAJOR=$(echo "$TAG" | cut -d. -f1)
-          MINOR=$(echo "$TAG" | cut -d. -f2)
-          PATCH=$(echo "$TAG" | cut -d. -f3)
-          PATCH=${PATCH:-0}
-          VERSION_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
           SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           AAPT="${SDK_ROOT}/build-tools/34.0.0/aapt"
           if [ ! -x "$AAPT" ]; then
@@ -80,14 +111,17 @@ jobs:
             ls -la "${SDK_ROOT}/build-tools/" || true
             exit 1
           fi
-          BADGING=$("$AAPT" dump badging app/build/outputs/apk/github/release/app-release.apk)
-          echo "$BADGING" | grep -F "versionName='${TAG}'"
-          echo "$BADGING" | grep -F "versionCode='${VERSION_CODE}'"
+          for apk in dist/*.apk; do
+            echo "Checking $apk"
+            BADGING=$("$AAPT" dump badging "$apk")
+            echo "$BADGING" | grep -F "versionName='${VERSION_NAME}'"
+            echo "$BADGING" | grep -F "versionCode='${VERSION_CODE}'"
+          done
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          files: app/build/outputs/apk/github/release/app-release.apk
+          files: dist/*.apk
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
