@@ -62,6 +62,18 @@
             android:screenOrientation="landscape"
             android:theme="@style/Theme.TVLauncher" />
 
+        <activity
+            android:name=".tv.ui.TvPanelActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.TVLauncher.Panel" />
+
+        <activity
+            android:name=".tv.ui.DiagnosticsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.TVLauncher" />
+
         <service
             android:name=".TvHomeOverrideService"
             android:exported="true"

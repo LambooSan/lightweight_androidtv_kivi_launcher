@@ -13,6 +13,12 @@
     <color name="text_tertiary">#66FFFFFF</color>
     <color name="dialog_bg">#FF18181F</color>
 
+    <!-- TV panels -->
+    <color name="panel_bg">#F518181F</color>
+    <color name="panel_row">#0FFFFFFF</color>
+    <color name="signal_on">#FF34D399</color>
+    <color name="signal_off">#4DFFFFFF</color>
+
     <!-- Legacy color aliases for backwards compatibility -->
     <color name="purple_500">#FF6366F1</color>
     <color name="teal_200">#FF818CF8</color>

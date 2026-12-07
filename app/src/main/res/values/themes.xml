@@ -8,6 +8,17 @@
         <item name="colorAccent">@color/accent</item>
     </style>
 
+    <!-- Side panel drawn over the TV picture. No screenOrientation in the manifest:
+         API 26 rejects fixed orientation on translucent activities. -->
+    <style name="Theme.TVLauncher.Panel" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorAccent">@color/accent</item>
+    </style>
+
     <style name="Theme.TVLauncher.AboutDialog" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@color/dialog_bg</item>
         <item name="android:colorBackground">@color/dialog_bg</item>
