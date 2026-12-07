@@ -25,7 +25,7 @@ object AppUpdateManager {
     private const val PREFS_NAME = "app_update"
     private const val PREF_AUTO_UPDATE = "auto_update_enabled"
     private const val GITHUB_API_LATEST =
-        "https://api.github.com/repos/wiiguy/lightweight_androidtv_launcher/releases/latest"
+        "https://api.github.com/repos/LambooSan/lightweight_androidtv_kivi_launcher/releases/latest"
     private const val WORK_NAME = "tvlauncher_weekly_update"
     private const val APK_FILE_NAME = "tvlauncher-update.apk"
     private const val CONNECT_TIMEOUT_MS = 15_000
