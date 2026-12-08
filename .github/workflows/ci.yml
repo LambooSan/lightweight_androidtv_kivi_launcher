@@ -62,6 +62,32 @@ jobs:
           path: app/build/outputs/apk/*/debug/*.apk
           retention-days: 14
 
+      # Release APKs on every push: catches R8 problems before tagging and gives
+      # an installable build. Signed with the real release key when the secrets
+      # exist (not on pull requests from forks); otherwise with the debug key.
+      - name: Assemble release APKs
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export SIGNING_STORE_FILE="$RUNNER_TEMP/release.keystore"
+          else
+            echo "::warning::Release signing secrets are not set; release APKs are signed with the debug key"
+          fi
+          ./gradlew assembleGithubRelease assembleFdroidRelease --no-daemon
+          rm -f "$RUNNER_TEMP/release.keystore"
+
+      - name: Upload release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apks-${{ github.sha }}
+          path: app/build/outputs/apk/*/release/*.apk
+          retention-days: 14
+
       - name: Upload test and lint reports
         if: failure()
         uses: actions/upload-artifact@v4
