@@ -8,7 +8,9 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.tvlauncher"
+        // Differs from upstream (com.tvlauncher) so both can be installed and
+        // stores never offer the upstream build as an update to this fork.
+        applicationId "com.tvlauncher.kivi"
         minSdk 21
         targetSdk 34
         versionCode 10603

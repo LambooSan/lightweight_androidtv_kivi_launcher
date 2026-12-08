@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">TV Launcher</string>
+    <string name="app_name">KIVI TV Launcher</string>
     <string name="select_apps">Select Apps</string>
     <string name="select_apps_max">Select apps (max %1$d)</string>
-    <string name="selected_badge">%1$d / %2$d</string>
+    <string name="selected_badge" translatable="false">%1$d / %2$d</string>
     <string name="filter_all">All</string>
     <string name="filter_selected">Selected</string>
     <string name="filter_shortcuts">Shortcuts</string>
@@ -14,8 +14,8 @@
     <string name="about_title">Settings &amp; About</string>
     <string name="about_open_github">Open GitHub</string>
     <string name="about_close">Close</string>
-    <string name="about_message">TV Launcher\nVersion %1$s\n\nFree and open source.\nLicense: GNU GPL v3.0.\n\n%2$s</string>
-    <string name="github_repo_url">https://github.com/LambooSan/lightweight_androidtv_kivi_launcher</string>
+    <string name="about_message">KIVI TV Launcher\nVersion %1$s\n\nFree and open source.\nLicense: GNU GPL v3.0.\n\n%2$s</string>
+    <string name="github_repo_url" translatable="false">https://github.com/LambooSan/lightweight_androidtv_kivi_launcher</string>
     <string name="add_app">Add App</string>
     <string name="slot_limit_reached">Home screen is full (max %1$d apps).</string>
     <string name="remove_app_title">Remove app?</string>
@@ -46,12 +46,12 @@
     <!-- TV Launcher Override & RAM optimization settings -->
     <string name="override_default_launcher">Override TV Default Launcher</string>
     <string name="override_default_launcher_desc">Intercepts TV Home key on devices that lock the default launcher</string>
-    <string name="enable_accessibility_prompt">Please enable "TV Launcher" under Accessibility Services to intercept the Home key.</string>
+    <string name="enable_accessibility_prompt">Please enable "KIVI TV Launcher" under Accessibility Services to intercept the Home key.</string>
     <string name="suppress_stock_ram">Kill Stock Launcher Background RAM</string>
     <string name="suppress_stock_ram_desc">Frees 100MB+ RAM by stopping heavy OEM TV home screens</string>
     <string name="suppress_stock_ram_confirm">This stops background processes of pre-installed TV launchers to free RAM. Launchers you installed yourself are never touched. You can turn it off anytime in About.</string>
     <string name="enable">Enable</string>
-    <string name="accessibility_service_description">Allows TV Launcher to detect the Home button on TV remotes and return to this launcher.</string>
+    <string name="accessibility_service_description">Allows KIVI TV Launcher to handle the Home button and the remote buttons you assign.</string>
 
     <!-- TV features -->
     <string name="tv_source">Input</string>
@@ -72,7 +72,7 @@
     <string name="keys_entry_desc">Assign your own actions to remote buttons</string>
     <string name="keys_global">Use over other apps</string>
     <string name="keys_global_on">Works in every app (accessibility service is on)</string>
-    <string name="keys_global_needs_service">Turn on "TV Launcher" in Accessibility to use this</string>
+    <string name="keys_global_needs_service">Turn on "KIVI TV Launcher" in Accessibility to use this</string>
     <string name="keys_global_off">Bindings work only on the home screen</string>
     <string name="keys_add">Add binding</string>
     <string name="keys_reset">Reset all</string>
