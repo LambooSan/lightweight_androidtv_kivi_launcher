@@ -67,6 +67,52 @@
 - Похоже, реальное меню изображения — `QuickSetupMainFragment` (Hikeen) внутри LiveTV `MainActivity`.
   `MainActivity.handleIntent` принимает extra `keycode` и вызывает `onKeyUp(keycode)` [какая клавиша открывает меню — не проверено].
 
+## Пульт
+
+Устройства ввода: `event0` — `IR_hikeen` (ИК-пульт), `event1` — `venus_IR_mouse`, `event2` — `rtk_keypad` (кнопки на корпусе).
+Раскладка `/system/usr/keylayout/IR_hikeen.kl` (Linux-код → метка Android):
+
+| Linux | Android | Примечание |
+|---|---|---|
+| 102 | `HOME` | |
+| 158 | `BACK` | |
+| 139 | `MENU` | |
+| 377 | `TV` | обрабатывает `GlobalKeyReceiver` LiveTV → `kiviremoteserver` |
+| 549 | `TV_INPUT` | Source; обрабатывает `GlobalKeyReceiver` LiveTV |
+| 226 | `MEDIA` | нестандартная метка прошивки |
+| 801 | `MTC_ASSISTANT` | нестандартная метка прошивки |
+| 696 | `LOOK_BACK` | нестандартная метка прошивки |
+| 544 / 545 | `PICTURE_MODE` / `SOUND_MODE` | LiveTV открывает режимы изображения/звука (в `dispatchKeyEvent`) |
+| 668–670 | `HK_HDMI1..3` | прямой выбор входа (если есть на пульте) |
+
+### Пульт из комплекта (проверено `getevent -lt`, 2026-12-08)
+
+Числовые коды Android — константы модифицированного `android.view.KeyEvent` прошивки
+(`boot-framework.oat`).
+
+| Кнопка (по положению) | Linux | Android | Код | Кто обрабатывает |
+|---|---|---|---|---|
+| 2-й ряд слева (полукруг) | 544 | `PICTURE_MODE` | 311 | приложение в фокусе; LiveTV открывает режим изображения |
+| 2-й ряд центр (динамик) | 88 | `VOICE_ASSIST` | 231 | `PhoneWindowManager` — только если сверху `com.kivi.launcher`; иначе приложение |
+| 2-й ряд справа (стрелки) | 696 | `LOOK_BACK` | 315 | приложение в фокусе |
+| Menu (≡) | 139 | `MENU` | 82 | приложение в фокусе; LiveTV — «Меню ТВ» |
+| Нижний слева (▭▭▭▭) | 801 | `MTC_ASSISTANT` | 420 | приложение в фокусе; `kiviremoteserver` по `remote_pressed` → формат (AspectLayoutService) |
+| Нижний центр (KIVI TV) | 377 | `TV` | 170 | **глобальная**: LiveTV `GlobalKeyReceiver` → `kiviremoteserver` → `com.kivitvplayer` / LiveTV |
+| Нижний справа (квадраты) | 226 | `MEDIA` | 303 | приложение в фокусе; `kiviremoteserver` по `remote_pressed` → `com.rtk.mediabrowser` |
+| Mute | 113 | `VOLUME_MUTE` | 164 | система |
+
+Кнопки Source (`TV_INPUT`, 178) на этом пульте нет.
+
+Глобальные клавиши (`dumpsys window policy`, `GLOBAL_BUTTON`): `TV`, `TV_INPUT`, `TV_ZOOM_MODE`,
+`TV_TIMER_PROGRAMMING` → LiveTV; `BUTTON_2/9/10/11`, `LAST_CHANNEL` → `com.realtek.tv.actionmenu`;
+`BUTTON_3/4` → SystemUI. Остальные клавиши доставляются приложению в фокусе.
+
+[не проверено] Кто именно шлёт `remote_pressed` для 420/303 — строка есть в `services.jar`, класс не найден.
+Доходят ли эти клавиши до Accessibility-фильтра раньше, чем их забирает прошивка, — проверить на сборке.
+- В раскладке есть сервисные/заводские клавиши (`INTO_FAC`, `FACTORY_INIT`, `MTC_FAC_*`, `SKY_FAC_*`).
+  Лаунчер **никогда** не должен их генерировать или переназначать.
+- Какие физические кнопки пульта KIVI дают какие коды — не проверено (`getevent -l /dev/input/event0`).
+
 ## LiveTV
 
 - `com.android.tv.TvActivity` (LAUNCHER / LEANBACK_LAUNCHER) **отключён** →

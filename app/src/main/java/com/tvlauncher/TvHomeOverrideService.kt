@@ -10,6 +10,8 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
+import com.tvlauncher.tv.keys.KeyActionRunner
+import com.tvlauncher.tv.keys.KeyBindingStore
 
 /**
  * Bulletproof Accessibility Service to intercept HOME button and detect when
@@ -18,6 +20,7 @@ import android.view.accessibility.AccessibilityEvent
 class TvHomeOverrideService : AccessibilityService() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val keyTracker by lazy { KeyActionRunner.tracker(this) }
     private var knownStockLauncherPackages = mutableSetOf(
         "com.google.android.tvlauncher",
         "com.google.android.apps.tv.launcherx",
@@ -62,6 +65,13 @@ class TvHomeOverrideService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent?): Boolean {
         if (event == null) return false
+        // User-defined remote buttons. Protected keys (Home, D-pad, Back...) are
+        // never bound, so the Home handling below is unaffected.
+        if (KeyBindingStore.isGlobalEnabled(this) &&
+            keyTracker.onKeyEvent(event.action, event.keyCode, event.scanCode, event.repeatCount)
+        ) {
+            return true
+        }
         if (!isHomeOverrideEnabled(this)) return false
 
         val keyCode = event.keyCode

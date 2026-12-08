@@ -25,7 +25,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.tvlauncher.tv.core.InputController
 import com.tvlauncher.tv.core.TvExecutor
 import com.tvlauncher.tv.core.TvPlatforms
+import com.tvlauncher.tv.keys.KeyActionRunner
+import com.tvlauncher.tv.keys.KeyBindingStore
 import com.tvlauncher.tv.ui.DiagnosticsActivity
+import com.tvlauncher.tv.ui.RemoteKeysActivity
 import com.tvlauncher.tv.ui.TvPanelActivity
 
 class MainActivity : AppCompatActivity() {
@@ -42,12 +45,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvRow: View
     private lateinit var tvSourceTile: View
     private lateinit var tvLiveTile: View
-    private lateinit var tvMenuTile: View
     private var tvInputs: InputController? = null
     private var liveTvIntent: Intent? = null
-    private var tvMenuIntent: Intent? = null
     /** TV tile to refocus when returning from what it opened, instead of the app grid. */
     private var focusTvTileOnResume: View? = null
+    private val keyTracker by lazy { KeyActionRunner.tracker(this) }
+    private var launcherHandlesKeyBindings = true
 
     /** Increased bitmap size for crisp rounded icons. */
     private val slotIconSizePx: Int by lazy { (72 * resources.displayMetrics.density).toInt() }
@@ -77,7 +80,6 @@ class MainActivity : AppCompatActivity() {
         tvRow = findViewById(R.id.tvRow)
         tvSourceTile = findViewById(R.id.tvSourceTile)
         tvLiveTile = findViewById(R.id.tvLiveTile)
-        tvMenuTile = findViewById(R.id.tvMenuTile)
 
         appManager = AppManager(this)
         setupRecyclerView()
@@ -94,6 +96,16 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // When bindings run over other apps the accessibility service handles them first.
+        if (launcherHandlesKeyBindings &&
+            keyTracker.onKeyEvent(event.action, event.keyCode, event.scanCode, event.repeatCount)
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (appSlots.childCount > 0) {
@@ -108,7 +120,7 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         if (keyCode == KeyEvent.KEYCODE_TV && liveTvIntent != null) {
-            openTvIntent(liveTvIntent, tvLiveTile)
+            openLiveTv(tvLiveTile)
             return true
         }
         return super.onKeyDown(keyCode, event)
@@ -116,18 +128,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupTvRow() {
         bindTvTile(tvSourceTile, R.drawable.ic_tv_input, R.string.tv_source) { openSourcePanel(tvSourceTile) }
-        bindTvTile(tvLiveTile, R.drawable.ic_live_tv, R.string.tv_live) { openTvIntent(liveTvIntent, tvLiveTile) }
-        bindTvTile(tvMenuTile, R.drawable.ic_tv_menu, R.string.tv_menu) { openTvIntent(tvMenuIntent, tvMenuTile) }
+        bindTvTile(tvLiveTile, R.drawable.ic_live_tv, R.string.tv_live) { openLiveTv(tvLiveTile) }
         tvLiveTile.findViewById<TextView>(R.id.tvTileSubtitle).setText(R.string.tv_live_desc)
-        tvMenuTile.findViewById<TextView>(R.id.tvTileSubtitle).setText(R.string.tv_menu_desc)
     }
-
-    private class TvRowState(
-        val inputs: InputController?,
-        val liveTvIntent: Intent?,
-        val tvMenuIntent: Intent?,
-        val lastSourceLabel: String?
-    )
 
     private fun bindTvTile(tile: View, iconRes: Int, titleRes: Int, onClick: () -> Unit) {
         tile.findViewById<ImageView>(R.id.tvTileIcon).setImageResource(iconRes)
@@ -139,26 +142,22 @@ class MainActivity : AppCompatActivity() {
     private fun refreshTvRow() {
         val appContext = applicationContext
         TvExecutor.load({
-            val platform = TvPlatforms.get(appContext)
-            val inputs = platform.inputs
+            val inputs = TvPlatforms.get(appContext).inputs
             val lastLabel = inputs?.let { controller ->
                 controller.lastSourceId()?.let { id ->
                     controller.sources().firstOrNull { it.id == id }?.label
                 }
             }
-            TvRowState(inputs, inputs?.liveTvIntent(), platform.tvMenuIntent, lastLabel)
-        }) { state ->
+            Triple(inputs, inputs?.liveTvIntent(), lastLabel)
+        }) { (inputs, liveIntent, lastLabel) ->
             if (isFinishing || isDestroyed) return@load
-            tvInputs = state.inputs
-            liveTvIntent = state.liveTvIntent
-            tvMenuIntent = state.tvMenuIntent
+            tvInputs = inputs
+            liveTvIntent = liveIntent
             tvSourceTile.findViewById<TextView>(R.id.tvTileSubtitle).text =
-                state.lastSourceLabel ?: getString(R.string.tv_source_choose)
-            tvSourceTile.visibility = if (state.inputs != null) View.VISIBLE else View.GONE
-            tvLiveTile.visibility = if (state.liveTvIntent != null) View.VISIBLE else View.GONE
-            tvMenuTile.visibility = if (state.tvMenuIntent != null) View.VISIBLE else View.GONE
-            val anyTile = state.inputs != null || state.liveTvIntent != null || state.tvMenuIntent != null
-            tvRow.visibility = if (anyTile) View.VISIBLE else View.GONE
+                lastLabel ?: getString(R.string.tv_source_choose)
+            tvSourceTile.visibility = if (inputs != null) View.VISIBLE else View.GONE
+            tvLiveTile.visibility = if (liveIntent != null) View.VISIBLE else View.GONE
+            tvRow.visibility = if (inputs != null || liveIntent != null) View.VISIBLE else View.GONE
         }
     }
 
@@ -167,8 +166,8 @@ class MainActivity : AppCompatActivity() {
         TvPanelActivity.open(this)
     }
 
-    private fun openTvIntent(intent: Intent?, fromTile: View) {
-        if (intent == null) return
+    private fun openLiveTv(fromTile: View) {
+        val intent = liveTvIntent ?: return
         focusTvTileOnResume = fromTile
         try {
             startActivity(intent)
@@ -474,6 +473,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        dialogView.findViewById<LinearLayout>(R.id.cardRemoteKeys).setOnClickListener {
+            startActivity(Intent(this, RemoteKeysActivity::class.java))
+        }
+
         // 2. Stock Launcher RAM killer switch
         val cardSuppressRam = dialogView.findViewById<LinearLayout>(R.id.cardSuppressRam)
         val suppressRamSwitch = dialogView.findViewById<SwitchCompat>(R.id.suppressStockRamSwitch)
@@ -692,6 +695,8 @@ class MainActivity : AppCompatActivity() {
         loadAppSlots()
         applyWallpaper(force = false)
         RamOptimizationHelper.suppressStockLauncherRam(applicationContext)
+        launcherHandlesKeyBindings = !(KeyBindingStore.isGlobalEnabled(this) &&
+            TvHomeOverrideService.isAccessibilityServiceEnabled(this))
         // After the first frame, so TV detection never delays the home screen.
         appSlots.post { refreshTvRow() }
     }

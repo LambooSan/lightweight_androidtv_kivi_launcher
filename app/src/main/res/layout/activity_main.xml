@@ -134,10 +134,6 @@
         <include
             android:id="@+id/tvLiveTile"
             layout="@layout/layout_tv_tile" />
-
-        <include
-            android:id="@+id/tvMenuTile"
-            layout="@layout/layout_tv_tile" />
     </LinearLayout>
 
     <!-- About Button -->

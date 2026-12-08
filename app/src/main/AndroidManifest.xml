@@ -74,6 +74,12 @@
             android:screenOrientation="landscape"
             android:theme="@style/Theme.TVLauncher" />
 
+        <activity
+            android:name=".tv.ui.RemoteKeysActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.TVLauncher" />
+
         <service
             android:name=".TvHomeOverrideService"
             android:exported="true"

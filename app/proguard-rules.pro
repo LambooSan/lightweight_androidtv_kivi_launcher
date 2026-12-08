@@ -10,6 +10,7 @@
 -keep class com.tvlauncher.UpdateWorker { *; }
 -keep class com.tvlauncher.tv.ui.TvPanelActivity { *; }
 -keep class com.tvlauncher.tv.ui.DiagnosticsActivity { *; }
+-keep class com.tvlauncher.tv.ui.RemoteKeysActivity { *; }
 
 # AppInfo used by adapters
 -keep class com.tvlauncher.AppInfo { *; }
