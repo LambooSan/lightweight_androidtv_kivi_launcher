@@ -77,6 +77,11 @@ object TvPlatformProbe {
         val state: Int?
     )
 
+    fun hasKiviPackages(context: Context): Boolean {
+        val pm = context.packageManager
+        return KIVI_PACKAGES.any { packageState(pm, it) != PackageState.MISSING }
+    }
+
     /** Makes binder calls: run it on [TvExecutor]. */
     fun probe(context: Context): Result {
         val pm = context.packageManager

@@ -20,6 +20,7 @@ import com.tvlauncher.R
 import com.tvlauncher.TvHomeOverrideService
 import com.tvlauncher.tv.core.TvExecutor
 import com.tvlauncher.tv.core.TvPlatforms
+import com.tvlauncher.tv.keys.FirmwareKeys
 import com.tvlauncher.tv.keys.KeyAction
 import com.tvlauncher.tv.keys.KeyBinding
 import com.tvlauncher.tv.keys.KeyBindingStore
@@ -116,10 +117,23 @@ class RemoteKeysActivity : AppCompatActivity() {
                 return@setOnKeyListener true
             }
             d.dismiss()
-            choosePress(keyCode, event.scanCode)
+            if (FirmwareKeys.alsoHandledByFirmware(this, keyCode)) {
+                warnFirmwareKey(keyCode, event.scanCode)
+            } else {
+                choosePress(keyCode, event.scanCode)
+            }
             true
         }
         dialog.show()
+    }
+
+    private fun warnFirmwareKey(keyCode: Int, scanCode: Int) {
+        AlertDialog.Builder(this, R.style.Theme_TVLauncher_AboutDialog)
+            .setTitle(keyLabel(keyCode, scanCode))
+            .setMessage(R.string.keys_firmware_warning)
+            .setPositiveButton(R.string.keys_assign_anyway) { _, _ -> choosePress(keyCode, scanCode) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun choosePress(keyCode: Int, scanCode: Int) {

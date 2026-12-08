@@ -82,6 +82,8 @@
     <string name="keys_record_title">Press a remote button</string>
     <string name="keys_record_message">Press the button you want to assign. Back cancels.</string>
     <string name="keys_protected">This button cannot be reassigned</string>
+    <string name="keys_firmware_warning">The TV firmware handles this button itself before any app. Your action will run, but the TV will also do its own action (for example, show the picture format bar).</string>
+    <string name="keys_assign_anyway">Assign anyway</string>
     <string name="keys_press_title">Press type</string>
     <string name="keys_press_short">Short press</string>
     <string name="keys_press_long">Long press</string>
