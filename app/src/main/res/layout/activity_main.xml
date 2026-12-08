@@ -108,11 +108,33 @@
         android:layout_marginBottom="24dp"
         android:clipToPadding="false"
         android:padding="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/tvRow"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/clockContainer"
         tools:listitem="@layout/item_app_slot" />
+
+    <!-- TV tiles under the app grid; hidden unless the TV supports them.
+         When gone, the grid keeps its original 24dp gap to the bottom. -->
+    <LinearLayout
+        android:id="@+id/tvRow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="40dp"
+        android:layout_marginBottom="52dp"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <include
+            android:id="@+id/tvSourceTile"
+            layout="@layout/layout_tv_tile" />
+
+        <include
+            android:id="@+id/tvLiveTile"
+            layout="@layout/layout_tv_tile" />
+    </LinearLayout>
 
     <!-- About Button -->
     <LinearLayout

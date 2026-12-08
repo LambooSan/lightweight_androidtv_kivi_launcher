@@ -1,178 +1,143 @@
-# TV Launcher
+# KIVI TV Launcher
 
-**Version 1.6.3** — A lightweight Android TV home launcher focused on low RAM use and a simple, customizable app grid. Built with AI assistance.
+Лёгкий лаунчер для Android TV с функциями телевизора для Smart TV **KIVI**. Это форк
+[wiiguy/lightweight_androidtv_launcher](https://github.com/wiiguy/lightweight_androidtv_launcher):
+всё, что умеет оригинал, сохранено, и добавлено управление входами ТВ, назначение кнопок пульта и диагностика.
 
-> ⚠️ **Use at your own risk.** This app replaces your TV's home screen and includes optional system-level features (accessibility-based Home key override, stock launcher RAM killer, automatic updates). While the code is open source and audited, you install and use it entirely at your own risk — no warranty, express or implied.
+> ⚠️ **На свой страх и риск.** Лаунчер заменяет главный экран ТВ и может использовать сервис специальных
+> возможностей. Гарантий нет.
 
-## Features
+Проверено на **KIVI 32FR55WU** (Realtek RTD284x, Android 7.1.1, 1 ГБ ОЗУ). На других Android TV
+работает как обычный лаунчер; ТВ-функции включаются только там, где система их поддерживает.
 
-- **Up to 15 icons on home** — 14 apps plus a permanent **"+"** tile to add or change apps
-- **Low memory** — Release builds use **~30–40 MB PSS** on the home screen (measured ~27–38 MB on a typical TV; varies by device, pinned apps, and background checks)
-- **Fast app picker** — Loads the full app list in the background with a loading indicator
-- **App search & filter chips** — Search as you type, plus All / Selected / Shortcuts tabs in the add-apps screen
-- **App reordering & context menu** — Long-press an app for Open, Move Left, Move Right, App Info, or Remove
-- **Pinned shortcuts** — Optional support for shortcuts (e.g. from Activity Launcher)
-- **Long-press to remove** — Remove an app from the home screen without opening the picker
-- **Stable app order** — Your home row order is saved and restored across restarts
-- **Modern dark UI** — OLED-friendly theme with frosted card tiles and rounded app icons
-- **Optional wallpaper engine** — Cycling online wallpapers (Wallhaven / Bing / Picsum / Reddit), a custom image URL mode, and a dim overlay (solid background by default)
-- **Optional home button override** — Intercept the TV Home key on locked-down firmware via the Accessibility service (off by default)
-- **Optional stock launcher RAM killer** — Stop pre-installed OEM TV launchers from holding background RAM (off by default)
-- **Optional auto-updates** — Weekly check for new GitHub releases (on by default; can be disabled in About)
+## Возможности
 
-## Quick start
+**Из оригинального лаунчера**
 
-1. **Download** the APK using one of these options:
-   - **Downloader app (easiest on TV)** — see [Download with Downloader](#download-with-downloader) (code **4291463**)
-   - **Browser / PC** — [latest release](https://github.com/wiiguy/lightweight_androidtv_launcher/releases/latest) (release APK built by GitHub Actions when a `v*` tag is pushed)
-2. **Install** (ADB example):
+- До 14 приложений на главном экране плюс плитка «+»
+- Поиск и фильтры в списке приложений, перестановка, контекстное меню по долгому нажатию
+- Ярлыки приложений (pinned shortcuts)
+- Тёмная тема, необязательные обои (онлайн или по ссылке) с затемнением
+- Необязательный перехват кнопки Home на прошивках, где лаунчер по умолчанию заблокирован
+- Необязательная выгрузка стокового лаунчера из памяти
+- Необязательные еженедельные автообновления из релизов этого репозитория
+
+**Добавлено в форке**
+
+- **Источник** — плитка под приложениями и боковая панель входов (HDMI, AV, VGA, YPbPr…), переключение
+  через штатный LiveTV, возврат в Smart TV
+- **Live TV** — плитка для открытия ТВ на текущем входе
+- **Кнопки пульта** — свои действия на кнопках: открыть приложение, панель источников, конкретный вход,
+  Live TV, главный экран или «ничего не делать»; короткое и долгое нажатие; только на главном экране
+  или поверх любых приложений
+- **Диагностика ТВ** — платформа, системные сервисы, входы и тест кодов кнопок пульта
+- **Русский и украинский** интерфейс
+
+## Установка
+
+1. Скачайте APK со страницы [релизов](https://github.com/LambooSan/lightweight_androidtv_kivi_launcher/releases/latest):
+   - `app-release.apk` — с автообновлениями из GitHub (рекомендуется);
+   - `app-fdroid-release.apk` — без автообновлений.
+2. Установите (пример через ADB):
 
    ```bash
-   adb connect <TV_IP>:5555
+   adb connect <IP_ТВ>:5555
    adb install -r app-release.apk
    ```
 
-3. **Set as default launcher** (if needed):
+3. Сделайте лаунчером по умолчанию:
 
    ```bash
-   adb shell cmd package set-home-activity com.tvlauncher/.MainActivity
+   adb shell cmd package set-home-activity com.tvlauncher.kivi/com.tvlauncher.MainActivity
    ```
 
-Press **Home** on the remote to open the launcher.
+Без ADB: скопируйте APK на ТВ (USB, сеть), разрешите установку из неизвестных источников и откройте файл
+в файловом менеджере. После установки нажмите Home и выберите **KIVI TV Launcher**.
 
-> Use the **release** APK for everyday use. Debug builds are larger and use more RAM because R8 shrinking is disabled.
+Имя пакета форка — `com.tvlauncher.kivi`, поэтому он ставится рядом с оригинальным `com.tvlauncher`
+и не конфликтует с ним.
 
-## Screenshots
+## Использование
 
-**Home screen**
+| Действие | Как |
+|---|---|
+| Добавить или поменять приложения | Плитка **«+»** → выбрать приложения → **Готово** |
+| Меню приложения | Долгое нажатие на иконку: открыть, сдвинуть, о приложении, убрать |
+| Сменить вход ТВ | Плитка **«Источник»** → выбрать вход → OK. **Smart TV** — назад в лаунчер |
+| Открыть ТВ | Плитка **«Live TV»** |
+| Изображение и звук | Штатно: кнопка **Menu** на пульте, когда открыт вход ТВ |
+| Кнопки пульта | **О лаунчере и настройки** → **Кнопки пульта** |
+| Диагностика ТВ | Долгое нажатие на **О лаунчере и настройки** |
+| Обои / настройки Android | Кнопки в правом верхнем углу |
 
-![Home Screen](screenshot_home_screen.png)
+### Кнопки пульта
 
-**App selection**
+1. **О лаунчере и настройки** → **Кнопки пульта** → **Назначить кнопку**.
+2. Нажмите кнопку на пульте, выберите короткое или долгое нажатие и действие.
+3. Чтобы назначения работали не только на главном экране, включите **«Работать поверх приложений»** и
+   **KIVI TV Launcher** в разделе «Специальные возможности».
 
-![App Selection](screenshot_add_apps_window.png)
+D-pad, OK, «Назад», Home, питание и громкость не переназначаются.
 
-## Download with Downloader
+Пульт из комплекта KIVI (кнопки по положению):
 
-On Fire TV, Google TV, or Android TV, the fastest way to get the APK is **[Downloader by AFTVnews](https://www.aftvnews.com/downloader/)** (install from the Amazon Appstore on Fire TV, or from Google Play on Android TV / Google TV).
+| Кнопка | Код | Можно назначить? |
+|---|---|---|
+| 2-й ряд слева (полукруг) | `PICTURE_MODE` 311 | да; в LiveTV у неё есть своё действие |
+| 2-й ряд центр (динамик) | `VOICE_ASSIST` 231 | да |
+| 2-й ряд справа (стрелки по кругу) | `LOOK_BACK` 315 | да — свободна |
+| Menu | `MENU` 82 | да, но LiveTV использует её для меню ТВ |
+| Нижний слева (▭▭▭▭) | 420 | с оговоркой: прошивка всё равно покажет полосу формата экрана |
+| Нижний центр (KIVI TV) | `TV` 170 | нет — прошивка забирает её раньше лаунчера |
+| Нижний справа (квадраты) | `MEDIA` 303 | с оговоркой: прошивка всё равно откроет медиабраузер |
 
-1. Open **Downloader**
-2. In the URL box, enter this short code and press **Go**:
+## Ограничения на KIVI
 
-   ```
-   4291463
-   ```
+- **Изображение и звук** лаунчер напрямую не меняет. Сервисы Realtek для этого закрыты SELinux от обычных
+  приложений и доступны только системным приложениям с подписью производителя. Настройки — штатно, кнопкой
+  Menu в LiveTV.
+- **Индикатор сигнала** в панели источников ненадёжен: прошивка может сообщать «нет сигнала» при
+  подключённом устройстве.
+- Подробности исследования прошивки: [docs/firmware/kivi-32FR55WU.md](docs/firmware/kivi-32FR55WU.md).
 
-   You can also enter the full short link: `https://aftv.news/4291463` — both open the [latest `app-release.apk`](https://github.com/wiiguy/lightweight_androidtv_launcher/releases/latest/download/app-release.apk) from GitHub.
-3. When the download finishes, choose **Install** (allow **Install unknown apps** for Downloader if Android asks)
-4. After install, press **Home** and set TV Launcher as your home app if prompted
+## Сборка
 
-> The short code always tracks the **latest** GitHub release. You do not need to re-enter a new code when a new version is published.
-
-## Install without ADB
-
-Copy the APK to the TV (USB, network share, or file transfer), enable **Unknown sources** in Settings → Security, then open the APK with a file manager and install.
-
-## Usage
-
-| Action | How |
-|--------|-----|
-| **Add or change apps** | Focus the **"+"** tile → select → pick apps (max 14) → **Done** |
-| **Launch an app** | Select its icon on the home screen |
-| **App menu** | Long-press an icon → **Open**, **Move Left**, **Move Right**, **App Info**, or **Remove** |
-| **Remove an app** | Long-press the icon → **Remove** |
-| **Shortcuts** | Turn **Shortcuts** on in the add-apps screen; pin shortcuts from supported apps |
-| **Search apps** | In the add-apps screen, type in the search field or use the All / Selected / Shortcuts chips |
-| **Wallpaper** | Press the **picture** button (top-right) — solid, cycling online, or custom URL |
-| **System settings** | Press the **gear** button (top-right) |
-| **About & Settings** | Focus **About & Settings** (bottom-right) — version, GitHub link, update options, home override & RAM killer toggles |
-
-### About & Settings screen
-
-| Option | What it does |
-|--------|----------------|
-| **Open GitHub** | Opens the project repository in a browser |
-| **Check for updates** | Checks GitHub now, downloads if newer, then prompts to install *(GitHub build only)* |
-| **Automatic weekly updates** | Toggle (default **on**). When on, Android schedules a background check about every 7 days while online *(GitHub build only)* |
-| **Override TV default launcher** | Toggle (default **off**). Intercepts the Home key on devices that lock the default launcher; requires enabling the Accessibility service |
-| **Kill stock launcher RAM** | Toggle (default **off**). Stops pre-installed OEM TV launchers from holding background RAM (with a confirmation prompt) |
-| **Close** | Dismiss the dialog |
-
-## Build from source
-
-Requires JDK 17 and the Android SDK (API 34).
+Нужны JDK 17 и Android SDK (API 34).
 
 ```bash
-./gradlew assembleGithubRelease   # GitHub build with in-app updater (recommended)
-./gradlew assembleFdroidRelease    # F-Droid build without the in-app updater
-./gradlew assembleGithubDebug      # faster debug builds, higher RAM on device
-./gradlew test                     # unit tests
-./gradlew lint                     # lint checks
+./gradlew assembleGithubRelease   # с автообновлением
+./gradlew assembleFdroidRelease   # без автообновления
+./gradlew assembleGithubDebug     # отладочная, тяжелее по памяти
+./gradlew test lint
 ```
 
-The app ships in two flavors:
-- **`github`** — what GitHub users install; includes the automatic weekly updater that downloads new releases from GitHub.
-- **`fdroid`** — built from the same source for the F-Droid repo; the in-app updater is compiled out (updates come through F-Droid), and `REQUEST_INSTALL_PACKAGES` is not requested.
+**CI** ([ci.yml](.github/workflows/ci.yml)) на каждый push прогоняет тесты и lint и выкладывает
+debug-APK в артефакты запуска. Чтобы debug-сборки ставились поверх друг друга, добавьте секрет
+`DEBUG_KEYSTORE_BASE64` (debug.keystore в base64).
 
-GitHub release APK: `app/build/outputs/apk/github/release/app-github-release.apk` (uploaded to releases as `app-release.apk`).
+**Релиз** ([release.yml](.github/workflows/release.yml)) запускается тегом `vX.Y.Z`, берёт версию из тега и
+публикует `app-release.apk` и `app-fdroid-release.apk`. Нужны секреты `KEYSTORE_BASE64`,
+`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`.
 
-Pushing a tag like `v1.6.2` triggers the [release workflow](.github/workflows/release.yml) to build and publish a signed APK. The workflow sets `versionName` and `versionCode` from the tag (e.g. `v1.6.2` → `1.6.2` / `10602`) and verifies the APK before upload (requires signing secrets in the repo).
+Документация разработки: [docs/KIVI_DESIGN.md](docs/KIVI_DESIGN.md) (архитектура и план),
+[kivi-tv.md](kivi-tv.md) (правила проекта).
 
-## Requirements
+## Требования и разрешения
 
-- Android 5.0+ (API 21)
-- Android TV or TV box with leanback support
-- Permissions:
-  - `QUERY_ALL_PACKAGES` — discover installed apps
-  - `INTERNET` — update check and APK download from GitHub (only when checking or updating)
-  - `REQUEST_INSTALL_PACKAGES` — install downloaded updates (you approve the system install screen) *(GitHub build only)*
+- Android 5.0+ (API 21), Android TV / ТВ-приставка с leanback
+- `QUERY_ALL_PACKAGES` — список приложений
+- `INTERNET` — обновления и онлайн-обои
+- `REQUEST_INSTALL_PACKAGES` — установка обновлений (только сборка `github`)
+- `KILL_BACKGROUND_PROCESSES` — выгрузка стокового лаунчера (если включена)
 
-## Automatic updates
+Root не нужен и не используется.
 
-When **Automatic weekly updates** is enabled (default), the app uses **Android WorkManager** to run an update check about **every 7 days** while the device has a network connection. It is not a fixed clock time (e.g. “every Monday”); the OS decides when to run the job.
+## Благодарности
 
-1. Fetches the [latest GitHub release](https://github.com/wiiguy/lightweight_androidtv_launcher/releases/latest)
-2. Compares the release tag to the installed version (e.g. `v1.6` vs `1.5`)
-3. If newer, downloads `app-release.apk` from the release assets
-4. Shows an **Install** dialog — you must still confirm on the TV (no silent install without root)
+- [wiiguy](https://github.com/wiiguy) — оригинальный [lightweight_androidtv_launcher](https://github.com/wiiguy/lightweight_androidtv_launcher)
+- [Jiten Dhull](https://github.com/jitendhull) — современный интерфейс, контекстное меню, перехват Home,
+  обои и другие функции оригинала (PR #3)
 
-**Notes:**
+## Лицензия
 
-- Allow **Install unknown apps** for TV Launcher when prompted.
-- Turn off background checks: **About** → disable **Automatic weekly updates**. This cancels the scheduled job and reduces background activity; **Check for updates** still works manually.
-- Updates only appear after a release is published on GitHub with `app-release.apk` attached.
-
-## Memory notes
-
-Measured on a typical Android TV (release build, home screen, ~6–8 pinned apps; values are `TOTAL PSS`):
-
-| Configuration | Approx. PSS |
-|---------------|-------------|
-| Release, auto-update **off** | **~25–30 MB** |
-| Release, auto-update **on** (default) | **~30–40 MB** (falls to ~27 MB after a fresh start; WorkManager + extra code load it a bit) |
-| + Home button override **on** | **~45–50 MB** (accessibility service keeps the process resident) |
-| + Cycling online wallpaper | **~55–60 MB** on 1080p sets (full-screen bitmap) |
-
-RAM also depends on how many apps are pinned and whether the add-apps screen was opened recently. The override and wallpaper features are off by default, keeping the default configuration lean.
-
-To check on a connected device:
-
-```bash
-adb shell dumpsys meminfo com.tvlauncher | grep "TOTAL PSS"
-```
-
-## Credits
-
-This release includes significant contributions from **[Jiten Dhull](https://github.com/jitendhull)** (PR #3). Thanks for the modernized UI and the new TV features:
-
-- **Modern dark UI** — OLED-friendly palette (#0E0E12), frosted card tiles, larger app icons with rounded corners
-- **App reordering & context menu** — long-press an app to Move Left / Move Right, open App Info, or Remove
-- **Home button override** — optional, off by default; accessibility-based service that intercepts the TV Home key on locked-down firmware (Google TV / Fire TV / Xiaomi)
-- **Stock launcher RAM killer** — optional, off by default; stops pre-installed OEM TV launchers from hogging background RAM
-- **Real-time app search & filter chips** — All / Selected / Shortcuts tabs in the add-apps screen
-- **Wallpaper engine** — optional, off by default (solid by default); cycling online wallpapers (Wallhaven / Bing / Picsum / Reddit), custom image URLs, and a dim overlay
-- **Adapter performance** — DiffUtil-based ListAdapter swaps that remove full `notifyDataSetChanged` refreshes
-
-## License
-
-Licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0).
+[GNU General Public License v3.0](LICENSE), как и у оригинального проекта.

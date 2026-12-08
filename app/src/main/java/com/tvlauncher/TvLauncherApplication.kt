@@ -2,6 +2,7 @@ package com.tvlauncher
 
 import android.app.Application
 import android.content.ComponentCallbacks2
+import com.tvlauncher.tv.core.TvPlatforms
 
 class TvLauncherApplication : Application() {
     override fun onCreate() {
@@ -15,6 +16,7 @@ class TvLauncherApplication : Application() {
         super.onTrimMemory(level)
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
             AppManager.trimMemoryGlobal(level)
+            TvPlatforms.release()
         }
     }
 }
