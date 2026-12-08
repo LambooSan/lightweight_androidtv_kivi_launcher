@@ -59,9 +59,6 @@
     <string name="tv_panel_empty">ТВ-входы не найдены</string>
     <string name="tv_smart_tv">Smart TV</string>
     <string name="tv_smart_tv_desc">Главный экран лаунчера</string>
-    <string name="tv_signal_connected">Есть сигнал</string>
-    <string name="tv_signal_standby">Ожидание</string>
-    <string name="tv_signal_disconnected">Нет сигнала</string>
     <string name="tv_last_used">последний</string>
     <string name="tv_switch_failed">Не удалось открыть этот вход</string>
     <string name="keys_title">Кнопки пульта</string>
@@ -93,6 +90,7 @@
     <string name="keys_no_inputs">ТВ-входы не найдены</string>
     <string name="keys_remove_title">Удалить это назначение?</string>
     <string name="keys_scan_code">Скан-код %1$d</string>
+    <string name="keys_vendor_code">Кнопка %1$d (скан %2$d)</string>
     <string name="tv_diagnostics_title">Диагностика ТВ</string>
     <string name="tv_diagnostics_loading">Сбор данных…</string>
     <string name="tv_diagnostics_key_hint">Нажмите любую кнопку пульта, чтобы увидеть её коды</string>

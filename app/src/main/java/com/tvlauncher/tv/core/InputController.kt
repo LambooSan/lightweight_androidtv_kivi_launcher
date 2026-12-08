@@ -19,7 +19,7 @@ interface InputController {
 
     /**
      * Calls [listener] on the main thread with a fresh list whenever inputs are
-     * added, removed or change signal state. Close the result to stop listening.
+     * added, removed or updated. Close the result to stop listening.
      */
     fun observe(listener: (List<TvSource>) -> Unit): Closeable
 }

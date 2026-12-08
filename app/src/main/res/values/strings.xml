@@ -63,9 +63,6 @@
     <string name="tv_panel_empty">No TV inputs found</string>
     <string name="tv_smart_tv">Smart TV</string>
     <string name="tv_smart_tv_desc">Launcher home screen</string>
-    <string name="tv_signal_connected">Signal</string>
-    <string name="tv_signal_standby">Standby</string>
-    <string name="tv_signal_disconnected">No signal</string>
     <string name="tv_last_used">last used</string>
     <string name="tv_switch_failed">This input cannot be opened</string>
     <string name="keys_title">Remote buttons</string>
@@ -97,6 +94,7 @@
     <string name="keys_no_inputs">No TV inputs found</string>
     <string name="keys_remove_title">Remove this binding?</string>
     <string name="keys_scan_code">Scan code %1$d</string>
+    <string name="keys_vendor_code">Button %1$d (scan %2$d)</string>
     <string name="tv_diagnostics_title">TV diagnostics</string>
     <string name="tv_diagnostics_loading">Collecting…</string>
     <string name="tv_diagnostics_key_hint">Press any remote button to see its codes</string>

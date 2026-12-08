@@ -8,7 +8,7 @@ import org.junit.Test
 class TvSourceOrderTest {
 
     private fun source(id: String, type: TvSource.Type, label: String) =
-        TvSource(id, type, label, TvSource.Signal.UNKNOWN, isPassthrough = true)
+        TvSource(id, type, label, isPassthrough = true)
 
     @Test
     fun sort_groups_by_type_then_natural_label() {

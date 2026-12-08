@@ -39,7 +39,6 @@ class TifInputController(
             id = info.id,
             type = TvSource.Type.fromTif(info.type),
             label = labelOf(info),
-            signal = signalOf(info.id),
             isPassthrough = info.isPassthroughInput
         )
     }
@@ -49,17 +48,6 @@ class TifInputController(
             info.loadCustomLabel(context)?.toString()?.takeIf { it.isNotBlank() }?.let { return it }
         }
         return info.loadLabel(context)?.toString()?.takeIf { it.isNotBlank() } ?: info.id
-    }
-
-    private fun signalOf(inputId: String): TvSource.Signal = try {
-        when (manager.getInputState(inputId)) {
-            TvInputManager.INPUT_STATE_CONNECTED -> TvSource.Signal.CONNECTED
-            TvInputManager.INPUT_STATE_CONNECTED_STANDBY -> TvSource.Signal.STANDBY
-            TvInputManager.INPUT_STATE_DISCONNECTED -> TvSource.Signal.DISCONNECTED
-            else -> TvSource.Signal.UNKNOWN
-        }
-    } catch (_: Exception) {
-        TvSource.Signal.UNKNOWN
     }
 
     override fun lastSourceId(): String? =
@@ -122,7 +110,6 @@ class TifInputController(
     override fun observe(listener: (List<TvSource>) -> Unit): Closeable {
         val handler = TvExecutor.handler()
         val callback = object : TvInputManager.TvInputCallback() {
-            override fun onInputStateChanged(inputId: String, state: Int) = publish()
             override fun onInputAdded(inputId: String) = publish()
             override fun onInputRemoved(inputId: String) = publish()
             override fun onInputUpdated(inputId: String) = publish()

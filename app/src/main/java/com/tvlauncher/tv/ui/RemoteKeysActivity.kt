@@ -230,12 +230,13 @@ class RemoteKeysActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun keyLabel(keyCode: Int, scanCode: Int): String =
-        if (keyCode == KeyEvent.KEYCODE_UNKNOWN) {
-            getString(R.string.keys_scan_code, scanCode)
-        } else {
-            KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_")
-        }
+    private fun keyLabel(keyCode: Int, scanCode: Int): String = when {
+        keyCode == KeyEvent.KEYCODE_UNKNOWN -> getString(R.string.keys_scan_code, scanCode)
+        // Codes after the last Android 7 key are vendor keys. Their firmware names
+        // can be wrong (KIVI names 315 "INTO_CIORBCAS" though it is LOOK_BACK).
+        keyCode > KeyEvent.KEYCODE_REFRESH -> getString(R.string.keys_vendor_code, keyCode, scanCode)
+        else -> KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_")
+    }
 
     private fun actionLabel(action: KeyAction): String = when (action) {
         is KeyAction.LaunchApp -> appLabel(action.appId)

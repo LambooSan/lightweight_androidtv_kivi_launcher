@@ -73,7 +73,6 @@ class TvPanelActivity : AppCompatActivity() {
                 source = null,
                 label = getString(R.string.tv_smart_tv),
                 subtitle = getString(R.string.tv_smart_tv_desc),
-                signal = TvSource.Signal.CONNECTED,
                 isLastUsed = false
             )
         )
@@ -82,8 +81,7 @@ class TvPanelActivity : AppCompatActivity() {
                 TvSourceAdapter.Row(
                     source = source,
                     label = source.label,
-                    subtitle = signalText(source.signal),
-                    signal = source.signal,
+                    subtitle = "",
                     isLastUsed = source.id == lastId
                 )
             )
@@ -99,13 +97,6 @@ class TvPanelActivity : AppCompatActivity() {
                 sourceList.findViewHolderForAdapterPosition(target)?.itemView?.requestFocus()
             }
         }
-    }
-
-    private fun signalText(signal: TvSource.Signal): String = when (signal) {
-        TvSource.Signal.CONNECTED -> getString(R.string.tv_signal_connected)
-        TvSource.Signal.STANDBY -> getString(R.string.tv_signal_standby)
-        TvSource.Signal.DISCONNECTED -> getString(R.string.tv_signal_disconnected)
-        TvSource.Signal.UNKNOWN -> ""
     }
 
     private fun onRowClick(row: TvSourceAdapter.Row) {

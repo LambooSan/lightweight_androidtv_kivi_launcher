@@ -2,12 +2,15 @@ package com.tvlauncher.tv.core
 
 import android.media.tv.TvInputInfo
 
-/** A TV input as the launcher shows it (HDMI, AV, tuner...). */
+/**
+ * A TV input as the launcher shows it (HDMI, AV, tuner...). Signal state is not
+ * kept: KIVI reports analog inputs as connected and HDMI as disconnected
+ * regardless of what is plugged in (docs/firmware/kivi-32FR55WU.md).
+ */
 data class TvSource(
     val id: String,
     val type: Type,
     val label: String,
-    val signal: Signal,
     val isPassthrough: Boolean
 ) {
     /** Declaration order is the display order in the source panel. */
@@ -29,8 +32,6 @@ data class TvSource(
             }
         }
     }
-
-    enum class Signal { CONNECTED, STANDBY, DISCONNECTED, UNKNOWN }
 }
 
 object TvSourceOrder {

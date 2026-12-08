@@ -16,8 +16,6 @@
     <!-- TV panels -->
     <color name="panel_bg">#F518181F</color>
     <color name="panel_row">#0FFFFFFF</color>
-    <color name="signal_on">#FF34D399</color>
-    <color name="signal_off">#4DFFFFFF</color>
 
     <!-- Legacy color aliases for backwards compatibility -->
     <color name="purple_500">#FF6366F1</color>
